@@ -1,0 +1,22 @@
+{
+  "name": "dataset-merge-dedupe-convert",
+  "version": "0.1.0",
+  "description": "Merge, de-duplicate, filter, join and convert your own datasets and CSV, JSON and Excel files.",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "apify": "^3.8.0",
+    "csv-parse": "^7.0.3",
+    "csv-stringify": "^6.9.0",
+    "exceljs": "^4.4.0"
+  },
+  "license": "MIT",
+  "private": true
+}

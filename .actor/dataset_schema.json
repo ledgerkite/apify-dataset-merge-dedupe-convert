@@ -1,0 +1,13 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Result rows",
+      "transformation": {},
+      "display": {
+        "component": "table"
+      }
+    }
+  }
+}

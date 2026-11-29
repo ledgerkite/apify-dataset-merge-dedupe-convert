@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "dataset-merge-dedupe-convert",
+  "title": "Dataset Merge, Dedupe & Convert (CSV, JSON, Excel)",
+  "description": "Merge your Apify datasets and CSV, JSON or Excel files into one table. Remove duplicates, filter rows, add columns from a second table, keep only rows that are new since the last run, and export to CSV, Excel or JSON.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 8192,
+  "defaultMemoryMbytes": 1024
+}

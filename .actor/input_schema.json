@@ -1,0 +1,288 @@
+{
+  "title": "Merge, de-duplicate and convert tables",
+  "description": "Stack your datasets and files into one table, remove duplicates, filter, add columns from a second table, and get the result as a dataset and as CSV, Excel or JSON files.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "datasets": {
+      "title": "Datasets to read",
+      "type": "array",
+      "description": "Pick one or more of your Apify datasets. Their rows are stacked in the order listed. The tool only reads them and never changes them.",
+      "editor": "resourcePicker",
+      "resourceType": "dataset",
+      "resourcePermissions": [
+        "READ"
+      ],
+      "sectionCaption": "What to read",
+      "sectionDescription": "Add datasets, files, pasted rows, or any mix. Everything is stacked into one table before the steps below run."
+    },
+    "fileUrls": {
+      "title": "Files to read (CSV, JSON, JSON Lines, Excel .xlsx)",
+      "type": "array",
+      "description": "Upload files or paste links to them. The file type and the CSV delimiter (comma, semicolon, tab or pipe) are detected automatically. Up to 150 MB per file.",
+      "editor": "fileupload"
+    },
+    "rows": {
+      "title": "Rows pasted as JSON",
+      "type": "array",
+      "description": "A list of rows written as JSON objects. Handy for small tables and for trying the tool out.",
+      "editor": "json",
+      "prefill": [
+        {
+          "email": "ana@example.com",
+          "name": "Ana",
+          "plan": "pro",
+          "spend": 120
+        },
+        {
+          "email": "ANA@example.com ",
+          "name": "Ana P.",
+          "plan": "pro",
+          "spend": 120
+        },
+        {
+          "email": "ben@example.com",
+          "name": "Ben",
+          "plan": "free",
+          "spend": 0
+        },
+        {
+          "email": "cy@example.com",
+          "name": "Cy",
+          "plan": "pro",
+          "spend": 45
+        }
+      ]
+    },
+    "sheetName": {
+      "title": "Excel sheet name",
+      "type": "string",
+      "description": "Which sheet to read from Excel files. Leave empty to read the first sheet.",
+      "editor": "textfield"
+    },
+    "addSourceColumn": {
+      "title": "Add a column saying where each row came from",
+      "type": "boolean",
+      "description": "Adds a column named _source holding the dataset ID or file name the row was read from.",
+      "default": false
+    },
+    "dedupe": {
+      "title": "Remove duplicate rows",
+      "type": "boolean",
+      "description": "When on, rows that repeat an earlier row are removed.",
+      "default": true,
+      "sectionCaption": "Remove duplicates"
+    },
+    "dedupeFields": {
+      "title": "Columns that decide whether two rows are the same",
+      "type": "array",
+      "description": "For example email, or url. Two rows with the same values in all of these columns count as duplicates. Leave empty to compare whole rows. Use a dot for nested values, such as address.city.",
+      "editor": "stringList",
+      "prefill": [
+        "email"
+      ]
+    },
+    "keepDuplicate": {
+      "title": "Which copy to keep",
+      "type": "string",
+      "description": "Keep the first copy found, or the last one. Sources are read in the order listed above, so 'last' keeps the row from the later source.",
+      "editor": "select",
+      "enum": [
+        "first",
+        "last"
+      ],
+      "enumTitles": [
+        "The first one",
+        "The last one"
+      ],
+      "default": "first"
+    },
+    "ignoreCase": {
+      "title": "Ignore upper and lower case when comparing",
+      "type": "boolean",
+      "description": "When on, Ana@Example.com and ana@example.com count as the same value.",
+      "default": false,
+      "prefill": true
+    },
+    "trimWhitespace": {
+      "title": "Ignore extra spaces when comparing",
+      "type": "boolean",
+      "description": "When on, spaces at the start and end of a value and repeated spaces inside it are ignored for the comparison. The stored values are not changed.",
+      "default": true
+    },
+    "onlyNew": {
+      "title": "Return only rows that earlier runs have not returned",
+      "type": "boolean",
+      "description": "The tool remembers the rows it returned (by the columns chosen above) and, on later runs, returns only rows it has not returned before. Useful on a schedule, to get just what is new.",
+      "default": false,
+      "sectionCaption": "Only new rows since last time"
+    },
+    "memoryName": {
+      "title": "Memory name",
+      "type": "string",
+      "description": "Runs that share a memory name share one memory. Use a different name for each separate job. Letters, digits and dashes.",
+      "editor": "textfield",
+      "default": "default"
+    },
+    "resetMemory": {
+      "title": "Forget what earlier runs returned",
+      "type": "boolean",
+      "description": "Clears this memory before the run, so every row counts as new again.",
+      "default": false
+    },
+    "filters": {
+      "title": "Filters",
+      "type": "array",
+      "description": "A list of rules such as {\"field\": \"spend\", \"op\": \">\", \"value\": 50}. Operators: =, !=, >, >=, <, <=, contains, not contains, starts with, ends with, in, not in, matches (regular expression), is empty, is not empty. Text comparisons ignore case unless the rule has \"ignoreCase\": false.",
+      "editor": "json",
+      "sectionCaption": "Filter rows",
+      "prefill": []
+    },
+    "filterMode": {
+      "title": "Keep a row when",
+      "type": "string",
+      "description": "Whether a row must pass every filter or just one of them.",
+      "editor": "select",
+      "enum": [
+        "all",
+        "any"
+      ],
+      "enumTitles": [
+        "It passes every filter",
+        "It passes at least one filter"
+      ],
+      "default": "all"
+    },
+    "lookupDataset": {
+      "title": "Lookup dataset",
+      "type": "string",
+      "description": "A second table whose columns are added to the matching rows, like VLOOKUP in a spreadsheet. Pick a dataset here, or use a file or pasted rows below.",
+      "editor": "resourcePicker",
+      "resourceType": "dataset",
+      "resourcePermissions": [
+        "READ"
+      ],
+      "sectionCaption": "Add columns from a second table"
+    },
+    "lookupFileUrl": {
+      "title": "Lookup file",
+      "type": "string",
+      "description": "A CSV, JSON or Excel file to use as the second table.",
+      "editor": "fileupload"
+    },
+    "lookupRows": {
+      "title": "Lookup rows pasted as JSON",
+      "type": "array",
+      "description": "The second table written as a list of JSON objects.",
+      "editor": "json"
+    },
+    "lookupSheetName": {
+      "title": "Excel sheet name in the lookup file",
+      "type": "string",
+      "description": "Leave empty to read the first sheet.",
+      "editor": "textfield"
+    },
+    "joinKey": {
+      "title": "Matching column in the main table",
+      "type": "string",
+      "description": "The column both tables share, for example email or sku. Required when a second table is given.",
+      "editor": "textfield"
+    },
+    "joinKeyLookup": {
+      "title": "Matching column in the second table",
+      "type": "string",
+      "description": "Only needed when the column has a different name there. Leave empty to use the same name.",
+      "editor": "textfield"
+    },
+    "joinType": {
+      "title": "Rows with no match",
+      "type": "string",
+      "description": "Keep rows that have no match in the second table, or remove them.",
+      "editor": "select",
+      "enum": [
+        "left",
+        "inner"
+      ],
+      "enumTitles": [
+        "Keep them",
+        "Remove them"
+      ],
+      "default": "left"
+    },
+    "joinPrefix": {
+      "title": "Prefix for the added columns",
+      "type": "string",
+      "description": "Optional text put in front of every added column name, for example crm_. Added columns never overwrite columns that already exist.",
+      "editor": "textfield"
+    },
+    "keepFields": {
+      "title": "Columns to keep",
+      "type": "array",
+      "description": "Only these columns are returned, in this order. Leave empty to keep them all.",
+      "editor": "stringList",
+      "sectionCaption": "Columns, order and limit"
+    },
+    "dropFields": {
+      "title": "Columns to remove",
+      "type": "array",
+      "description": "These columns are left out of the result.",
+      "editor": "stringList"
+    },
+    "renameFields": {
+      "title": "Rename columns",
+      "type": "object",
+      "description": "An object mapping old names to new ones, such as {\"e-mail\": \"email\"}.",
+      "editor": "json"
+    },
+    "sortBy": {
+      "title": "Sort by column",
+      "type": "string",
+      "description": "Leave empty to keep the original order. Numbers sort as numbers. Empty values go last.",
+      "editor": "textfield"
+    },
+    "sortDirection": {
+      "title": "Sort direction",
+      "type": "string",
+      "description": "Ascending is A to Z and small to large.",
+      "editor": "select",
+      "enum": [
+        "asc",
+        "desc"
+      ],
+      "enumTitles": [
+        "Ascending",
+        "Descending"
+      ],
+      "default": "asc"
+    },
+    "maxRows": {
+      "title": "Maximum rows to return",
+      "type": "integer",
+      "description": "0 means no limit.",
+      "default": 0,
+      "minimum": 0
+    },
+    "outputFormats": {
+      "title": "Also save the result as files",
+      "type": "array",
+      "description": "The result always goes to the run's dataset. Tick formats here to also get one file per format in the run's key-value store (OUTPUT.csv, OUTPUT.xlsx, OUTPUT.json, OUTPUT.jsonl). Files cost nothing extra.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "csv",
+          "xlsx",
+          "json",
+          "jsonl"
+        ],
+        "enumTitles": [
+          "CSV",
+          "Excel (.xlsx)",
+          "JSON",
+          "JSON Lines"
+        ]
+      },
+      "sectionCaption": "Extra output files"
+    }
+  }
+}
